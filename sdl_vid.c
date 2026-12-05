@@ -551,6 +551,16 @@ void vgainit(void)
 #if defined(__EMSCRIPTEN__)
 	use_async_screen_updates = false;
 #endif
+#if defined(__APPLE__)
+	/*
+	 * Cocoa only allows window and event operations (and SDL's renderer
+	 * setup on top of them) from the main thread, while the display
+	 * thread owns the renderer and switches fullscreen mode, which
+	 * aborts with NSInternalInconsistencyException. Update the screen
+	 * synchronously instead.
+	 */
+	use_async_screen_updates = false;
+#endif
 	if (use_async_screen_updates && !display_async_start()) {
 		fprintf(stderr, "Falling back to synchronous screen updates\n");
 		use_async_screen_updates = false;
